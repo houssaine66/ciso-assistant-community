@@ -22,6 +22,14 @@ message catalogs, in the viewer's language.
 """
 
 NOTIFICATION_REGISTRY = {
+    "grc_document_review_due": {
+        "category": "deadlines",
+        "mode": "condition",
+        "channels": ["in_app"],
+        "email_template": None,
+        "context": ["document_name", "days_remaining"],
+    },
+
     "applied_control_assignment": {
         "category": "assignments",
         "mode": "event",

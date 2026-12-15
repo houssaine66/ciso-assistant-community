@@ -109,3 +109,68 @@ def notification_housekeeping():
             orphaned=orphaned,
             retention_days=RETENTION_DAYS,
         )
+
+
+@db_periodic_task(crontab(hour="7", minute="45"))
+def grc_check_document_review_deadlines():
+    """Daily document review reminders, restricted by document access."""
+    from datetime import date, timedelta
+
+    from doc_management.models import DocumentContainer
+    from doc_management.access import readable_ids
+    from notifications.service import notify_many, clear_stale, _as_users
+    from core.tasks import _actor_emails
+
+    today = date.today()
+    notification_type = "grc_document_review_due"
+
+    documents = (
+        DocumentContainer.objects
+        .filter(
+            next_review_date__isnull=False,
+            next_review_date__lte=today + timedelta(days=30),
+        )
+        .prefetch_related("reviewers")
+    )
+
+    items = []
+    access_cache = {}
+
+    for document in documents:
+        emails = sorted(_actor_emails(document.reviewers.all()))
+
+        if not emails:
+            continue
+
+        users = _as_users(emails)
+        authorized = []
+
+        for user in users:
+            if user.pk not in access_cache:
+                access_cache[user.pk] = {
+                    str(pk) for pk in readable_ids(user, DocumentContainer)
+                }
+
+            if str(document.pk) in access_cache[user.pk]:
+                authorized.append(user)
+
+        if not authorized:
+            continue
+
+        days = (document.next_review_date - today).days
+
+        items.append((
+            authorized,
+            document,
+            {
+                "document_name": str(document),
+                "days_remaining": days,
+            },
+        ))
+
+    rows = notify_many(notification_type, items)
+
+    keep = [(row.recipient_id, row.object_id) for row in rows]
+    clear_stale(notification_type, keep)
+
+    return len(rows)
