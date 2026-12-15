@@ -2244,6 +2244,18 @@ export const teamSchema = z.object({
 });
 
 export const DocumentContainerSchema = z.object({
+	review_frequency_months: z
+		.preprocess(
+			(v) => (v === '' || v == null ? null : Number(v)),
+			z.number().int().min(1).max(120).nullable()
+		)
+		.optional(),
+	last_review_date: z
+		.preprocess((v) => (v === '' || v == null ? null : v), z.iso.date().nullable())
+		.optional(),
+	next_review_date: z
+		.preprocess((v) => (v === '' || v == null ? null : v), z.iso.date().nullable())
+		.optional(),
 	genericcollection: z.preprocess(toArrayPreprocessor, z.array(z.string().optional())).optional(),
 	ref_id: z.string().max(100).optional().default(''),
 	name: z.string().max(200).optional().default(''),

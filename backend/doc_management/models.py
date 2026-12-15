@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator, MaxValueValidator
 import re
 
 from django.core.exceptions import ValidationError
@@ -41,7 +42,7 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     )
     name = models.CharField(max_length=200, blank=True, verbose_name=_("Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
-    review_frequency_months = models.PositiveIntegerField(null=True, blank=True)
+    review_frequency_months = models.PositiveIntegerField(null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(120)])
     next_review_date = models.DateField(null=True, blank=True)
     last_review_date = models.DateField(null=True, blank=True)
     classification = models.ForeignKey(

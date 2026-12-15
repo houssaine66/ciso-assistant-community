@@ -2,6 +2,7 @@
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
 	import Select from '../Select.svelte';
 	import TextField from '../TextField.svelte';
+	import NumberField from '../NumberField.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import type { SuperValidated } from 'sveltekit-superforms';
@@ -91,6 +92,30 @@
 	label={m.reviewers()}
 	cacheLock={cacheLocks['reviewers']}
 	bind:cachedValue={formDataCache['reviewers']}
+/>
+
+<NumberField
+	{form}
+	field="review_frequency_months"
+	label="Frequence de revision (mois)"
+	min={1}
+	max={120}
+	step={1}
+	bind:cachedValue={formDataCache['review_frequency_months']}
+/>
+<TextField
+	type="date"
+	{form}
+	field="last_review_date"
+	label="Date de derniere revue"
+	bind:cachedValue={formDataCache['last_review_date']}
+/>
+<TextField
+	type="date"
+	{form}
+	field="next_review_date"
+	label="Date de prochaine revue"
+	bind:cachedValue={formDataCache['next_review_date']}
 />
 
 <Dropdown
