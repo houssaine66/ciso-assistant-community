@@ -41,6 +41,9 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     )
     name = models.CharField(max_length=200, blank=True, verbose_name=_("Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
+    review_frequency_months = models.PositiveIntegerField(null=True, blank=True)
+    next_review_date = models.DateField(null=True, blank=True)
+    last_review_date = models.DateField(null=True, blank=True)
     classification = models.ForeignKey(
         "core.ClassificationLevel",
         on_delete=models.SET_NULL,
