@@ -231,6 +231,7 @@ urlpatterns = [
     path("automation/", include("automation.urls")),
     path("crq/", include("crq.urls")),
     path("pmbok/", include("pmbok.urls")),
+    path("grc/", include("grc_core.urls")),
     path("workflows/", include("automation.workflows.urls")),
     path("metrology/", include("metrology.urls")),
     path("", include("portals.urls")),

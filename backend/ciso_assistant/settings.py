@@ -526,6 +526,7 @@ if PAGINATE_BY < 1 or PAGINATE_MAX < 1:
 # Application definition
 
 INSTALLED_APPS = [
+    "grc_core",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
